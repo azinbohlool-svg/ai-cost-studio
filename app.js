@@ -113,3 +113,7 @@ function init(){
  });
 }
 init();
+
+document.getElementById('feedback').addEventListener('click', () => {
+  document.getElementById('feedback-panel').showModal();
+});

@@ -28,8 +28,7 @@ Implemented with ChatGPT through iterative natural-language requirements, genera
 - Application name and description: ready.
 - AI tool used: ChatGPT.
 - Source code: [GitHub repository](https://github.com/azinbohlool-svg/ai-cost-studio).
-- Vercel URL: pending account connection and deployment.
-- Existing development preview: verified in ChatGPT Sites (private); not the required public Vercel deployment.
+- Public demo: https://ai-cost-studio-gamma.vercel.app/
 
 ## Improvements required next
 Expand verified benchmark and model records, test quality and Persian-language capability, validate workload assumptions, add explicit provider pricing and full TCO, and confirm the public deployment.
