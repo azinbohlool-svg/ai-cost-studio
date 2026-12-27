@@ -1,0 +1,16 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {calculate,memory}=require('../engine.js');
+const base={users:10,reqs:2,days:25,calls:1,peakRPM:30,activeSeq:8,ttftTarget:1000,e2eTarget:10000,input:2000,read:500,write:200,output:500,reason:300,rateInput:2,rateRead:.5,rateWrite:2,rateOutput:8,rateReason:8,cacheMode:'replace',reasonMode:'output'};
+test('monthly demand and token cost',()=>{let c=calculate(base); assert.equal(c.valid,true);assert.equal(c.calls,500);assert.ok(Math.abs(c.total-4.825)<1e-10);assert.equal(c.monthlyTokens,1400000)});
+test('doubling the active users doubles monthly cost',()=>assert.equal(calculate({...base,users:20}).total,2*calculate(base).total));
+test('reject overlapping cache buckets',()=>assert.equal(calculate({...base,read:2100}).valid,false));
+test('cache write add-on increases billed cost',()=>assert.ok(calculate({...base,cacheMode:'addon'}).total>calculate(base).total));
+test('reasoning rate can be independent',()=>assert.ok(calculate({...base,reasonMode:'separate',rateReason:10}).total>calculate(base).total));
+test('invalid active days rejected',()=>assert.equal(calculate({...base,days:32}).valid,false));
+const model={params:8.2,layers:36,kvHeads:8,headDim:128,context:32768};
+const gpu={vram:48};
+const cfg={bits:16,kvbytes:2,context:4096,activeSeq:8,overhead:4,usable:90,maxgpus:4};
+test('raw weight and KV estimate',()=>{let r=memory(model,gpu,cfg);assert.equal(r.weights,16.4);assert.ok(Math.abs(r.kv-4.831838208)<1e-8);assert.ok(r.fit)});
+test('KV estimate scales with concurrency',()=>assert.equal(memory(model,gpu,{...cfg,activeSeq:16}).kv,2*memory(model,gpu,cfg).kv));
+test('context outside native limit cannot pass',()=>assert.equal(memory(model,gpu,{...cfg,context:40000}).fit,false));
